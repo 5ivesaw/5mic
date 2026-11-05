@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.spec
+.venv/
+venv/
+models/
+*.egg-info/
+.pytest_cache/
+audio_arena.pcm
+clips.db
+clips.db-shm
+clips.db-wal
+config.toml

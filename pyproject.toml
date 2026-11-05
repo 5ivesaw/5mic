@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "5mic"
+version = "1.0.0"
+description = "Real-Time Coarticulation Slicer & Frankenstein Concatenative Voice Mimic Engine for Proximity Chat & Gaming"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "5ivesaw" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24.0",
+    "soundcard>=0.4.3",
+    "vosk>=0.3.45",
+    "model2vec>=0.3.0",
+    "Pillow>=10.0.0",
+]
+
+[project.scripts]
+5mic = "src.main:main"
+mimic = "src.main:main"

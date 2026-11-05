@@ -1,0 +1,68 @@
+# =============================================================================
+# 5mic v2.0 — Real-Time Voice Mimic Engine Configuration (config.default.toml)
+# =============================================================================
+
+[model]
+language = "en-us"
+stt_model_id = "vosk-small-en" # Options: "vosk-small-en", "vosk-lgraph-en", "whisper-tiny-en", "whisper-base-en"
+vosk_model_path = "models/default-en"
+embedding_model_name = "minishlab/potion-base-8M"
+starter_pack_path = "assets/starter_pack.bin"
+min_word_confidence = 0.68
+
+[audio]
+capture_sample_rate = 16000
+audio_format = "ulaw_12k" # Options: "ulaw_12k", "ulaw_8k", "pcm_16k"
+virtual_mic_name = "MimicMic"
+split_voice_sink_name = "MimicVoiceCapture"
+create_split_voice_sink = false
+monitor_self = true
+monitor_volume = 0.90
+half_duplex_cooldown_ms = 260.0
+
+[slicer]
+silence_gap_ms = 12.0
+seam_window_ms = 20.0
+seam_rms_threshold = 0.48
+max_bleed_chain_words = 3
+always_extract_single_words = true
+also_emit_sub_ngrams = false
+enable_vad_gate = true
+enable_bandpass_filter = true
+bandpass_low_hz = 300.0
+bandpass_high_hz = 3400.0
+max_spectral_flatness = 0.42
+min_word_rms = 0.008
+
+[storage]
+max_arena_mb = 200
+max_slots_per_phrase = 5
+use_ram_disk_if_available = false
+
+[stitcher]
+voice_mode = "normal" # Options: "normal", "low_pitch", "high_pitch", "victim_lock", "chaos"
+fx_mode = "clean" # Options: "clean", "radio", "scratch", "corrupt"
+fx_intensity = 0.35
+low_pitch_cutoff_hz = 125.0
+high_pitch_cutoff_hz = 185.0
+semantic_similarity_cutoff = 0.65
+use_starter_pack_fallback = true
+target_rms = 0.16
+max_gain_boost = 3.2
+crossfade_ms = 18.0
+locked_victim_id = ""
+
+[bridges]
+udp_host = "127.0.0.1"
+udp_port = 9999
+minecraft_chat_prefix = ".m "
+quick_type_hotkey = "<Alt>+<space>"
+ptt_hotkey = "<Control>+<Shift>+v"
+
+[ui]
+launch_pill_with_tui = true
+pill_always_on_top = true
+pill_opacity = 0.95
+pill_width = 560
+pill_height = 76
+theme_accent = "#FF5500"

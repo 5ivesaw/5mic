@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "fivemic_bridge",
+  "version": "1.0.0",
+  "name": "5mic Chat Bridge",
+  "description": "Intercepts .m <message> in Minecraft chat and sends it over localhost UDP (127.0.0.1:9999) to the 5mic Frankenstein Voice Mimic Engine without showing in public server chat.",
+  "authors": ["5ivesaw"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.fivesaw.fivemic.FiveMicChatBridgeClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": ">=1.20"
+  }
+}

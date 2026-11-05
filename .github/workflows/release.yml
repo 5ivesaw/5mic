@@ -1,0 +1,123 @@
+name: Build Cross-Platform Releases (Linux & Windows)
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Run DSP, Arena & Stitcher Test Suite
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Core Test Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pillow
+
+      - name: Build Starter Pack & Verify Full Pipeline Tests
+        run: |
+          python scripts/build_starter_pack.py
+          python scripts/generate_icons.py
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+  build:
+    name: Package Standalone Release (${{ matrix.platform_name }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform_name: Linux-x64
+            archive_ext: tar.gz
+            sep: ":"
+          - os: windows-latest
+            platform_name: Windows-x64
+            archive_ext: zip
+            sep: ";"
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Linux Audio Headers (Ubuntu 22.04 LTS for Broad GLIBC Compatibility)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse-dev libasound2-dev pulseaudio-utils python3-tk
+
+      - name: Install Dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Generate Starter Pack & Application Icons
+        run: |
+          python scripts/build_starter_pack.py
+          python scripts/generate_icons.py
+
+      - name: Pre-Download Default English Vosk Model (vosk-model-small-en-us-0.15)
+        shell: bash
+        run: |
+          mkdir -p models
+          curl -L -o vosk.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          unzip -q vosk.zip -d models/
+          mv models/vosk-model-small-en-us-0.15 models/default-en
+          rm vosk.zip
+
+      - name: Build Standalone Binary with PyInstaller (--onedir for 0.2s Instant Startup)
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --onedir --name 5mic \
+            --icon "assets/icon.ico" \
+            --collect-all vosk \
+            --collect-all soundcard \
+            --collect-all model2vec \
+            --add-data "models/default-en${{ matrix.sep }}models/default-en" \
+            --add-data "assets${{ matrix.sep }}assets" \
+            --add-data "config.default.toml${{ matrix.sep }}." \
+            src/main.py
+
+      - name: Package Release Archive (Linux)
+        if: runner.os == 'Linux'
+        run: tar -czvf 5mic-${{ matrix.platform_name }}.tar.gz -C dist 5mic
+
+      - name: Package Release Archive (Windows)
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path dist\5mic -DestinationPath 5mic-${{ matrix.platform_name }}.zip
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 5mic-${{ matrix.platform_name }}
+          path: 5mic-${{ matrix.platform_name }}.${{ matrix.archive_ext }}
+
+      - name: Publish to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: 5mic-${{ matrix.platform_name }}.${{ matrix.archive_ext }}
+          generate_release_notes: true
